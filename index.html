@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thông tin Hệ thống (Client Side)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+        }
+        .card {
+            border: 1px solid #e1e1e1;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            background-color: #fafafa;
+        }
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.2em;
+            color: #3498db;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #eee;
+            padding-bottom: 5px;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .label {
+            font-weight: bold;
+            color: #555;
+        }
+        .value {
+            color: #333;
+            font-family: monospace;
+        }
+        .note {
+            font-size: 0.8em;
+            color: #7f8c8d;
+            margin-top: 10px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Thông tin Thiết bị của Bạn</h1>
+    <p style="text-align: center; color: #666;">(Chạy trên GitHub Pages - Client Side)</p>
+
+    <div class="card">
+        <h2>Hệ thống & Trình duyệt</h2>
+        <div class="info-row">
+            <span class="label">Hệ điều hành:</span>
+            <span class="value" id="os-info">Đang tải...</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Trình duyệt:</span>
+            <span class="value" id="browser-info">Đang tải...</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Ngôn ngữ:</span>
+            <span class="value" id="lang-info">Đang tải...</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Độ phân giải:</span>
+            <span class="value" id="screen-info">Đang tải...</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Phần cứng (Ước tính)</h2>
+        <div class="info-row">
+            <span class="label">CPU Cores (Logical):</span>
+            <span class="value" id="cpu-cores">...</span>
+        </div>
+        <div class="info-row">
+            <span class="label">RAM (Ước tính):</span>
+            <span class="value" id="ram-info">...</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Pin:</span>
+            <span class="value" id="battery-info">Không hỗ trợ/Desktop</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Mạng</h2>
+        <div class="info-row">
+            <span class="label">IP Public:</span>
+            <span class="value" id="ip-info">Đang kiểm tra...</span>
+        </div>
+        <div class="info-row">
+            <span class="label">Trạng thái:</span>
+            <span class="value" id="net-status">Online</span>
+        </div>
+    </div>
+    
+    <div class="note">
+        * Lưu ý: Vì GitHub Pages là tĩnh (Static Site), code chạy trên trình duyệt của bạn nên chỉ lấy được thông tin phía Client (người truy cập), không thể xem chi tiết phần cứng sâu như Python chạy trên Server.
+    </div>
+
+</div>
+
+<script>
+    // 1. OS & Browser Info
+    function getOS() {
+        let userAgent = window.navigator.userAgent,
+            platform = window.navigator.platform,
+            macosPlatforms = ['Macintosh', 'MacIntel', 'MacPPC', 'Mac68K'],
+            windowsPlatforms = ['Win32', 'Win64', 'Windows', 'WinCE'],
+            iosPlatforms = ['iPhone', 'iPad', 'iPod'],
+            os = null;
+
+        if (macosPlatforms.indexOf(platform) !== -1) {
+            os = 'Mac OS';
+        } else if (iosPlatforms.indexOf(platform) !== -1) {
+            os = 'iOS';
+        } else if (windowsPlatforms.indexOf(platform) !== -1) {
+            os = 'Windows';
+        } else if (/Android/.test(userAgent)) {
+            os = 'Android';
+        } else if (!os && /Linux/.test(platform)) {
+            os = 'Linux';
+        }
+
+        return os || "Không xác định";
+    }
+    
+    document.getElementById('os-info').textContent = getOS() + " (" + navigator.platform + ")";
+    document.getElementById('browser-info').textContent = navigator.appCodeName + " - " + navigator.appName;
+    document.getElementById('lang-info').textContent = navigator.language;
+    document.getElementById('screen-info').textContent = window.screen.width + " x " + window.screen.height;
+
+    // 2. Hardware Info
+    document.getElementById('cpu-cores').textContent = navigator.hardwareConcurrency || "Không xác định";
+    
+    if (navigator.deviceMemory) {
+        document.getElementById('ram-info').textContent = "~" + navigator.deviceMemory + " GB";
+    } else {
+        document.getElementById('ram-info').textContent = "Không hỗ trợ API này";
+    }
+
+    // Battery
+    if (navigator.getBattery) {
+        navigator.getBattery().then(function(battery) {
+            function updateBattery() {
+                let level = Math.round(battery.level * 100) + "%";
+                let charging = battery.charging ? " (Đang sạc)" : "";
+                document.getElementById('battery-info').textContent = level + charging;
+            }
+            updateBattery();
+            battery.addEventListener('levelchange', updateBattery);
+            battery.addEventListener('chargingchange', updateBattery);
+        });
+    }
+
+    // 3. Network Info (IP)
+    fetch('https://api.ipify.org?format=json')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('ip-info').textContent = data.ip;
+        })
+        .catch(error => {
+            document.getElementById('ip-info').textContent = "Không thể lấy IP";
+        });
+
+    document.getElementById('net-status').textContent = navigator.onLine ? "Online" : "Offline";
+    window.addEventListener('online', () => document.getElementById('net-status').textContent = "Online");
+    window.addEventListener('offline', () => document.getElementById('net-status').textContent = "Offline");
+
+</script>
+
+</body>
+</html>
